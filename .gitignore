@@ -1,0 +1,9 @@
+build/
+*.dat
+*.class
+*.log
+*.txt
+out/
+.idea/
+*.iml
+.DS_Store

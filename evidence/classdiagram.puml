@@ -1,0 +1,126 @@
+@startuml
+' CS5003NI Coursework — Class Diagram (Retail Inventory & Stock Management System)
+' Mapping: Product ~= coursework Expense; ProductCategory ~= coursework Category
+
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+hide empty members
+
+package "Model" {
+  class Product {
+    - String id
+    - String productName
+    - String description
+    - String sku
+    - ProductCategory category
+    - double unitPrice
+    - int quantity
+    - int reorderLevel
+    - LocalDate restockDate
+    - double totalStockValue
+    + Product(id, productName, description, sku, category, unitPrice, quantity, reorderLevel, restockDate)
+    + getProductName(): String
+    + setQuantity(int): void
+    + isLowStock(): boolean
+    + getTotalStockValue(): double
+    + getRestockDate(): LocalDate
+    + toCsvLine(): String
+    + fromCsvLine(String): Product
+  }
+
+  class ProductCategory {
+    - String name
+    + ProductCategory(name)
+    + getName(): String
+  }
+
+  class StockMovement {
+    <<enum>> Type { ADD, REMOVE, ADJUST }
+    - String movementId
+    - String productId
+    - Type type
+    - int quantityChanged
+    - LocalDate date
+    - String reason
+    + StockMovement(...)
+  }
+
+  class InventoryManager {
+    - List<Product> products              // ArrayList
+    - LinkedList<Product> reorderQueue    // low-stock FIFO queue
+    - Queue<Product> recentlyAdded        // carousel
+    - Stack<Product> adjustmentHistory    // LIFO undo
+    - List<ProductCategory> categories
+    - List<StockMovement> movements       // KPI basis
+    + addProduct(Product): boolean
+    + updateProduct(Product): boolean
+    + deleteProduct(String): boolean
+    + findProduct(String): Product
+    + binarySearchByName(String): Product
+    + findAllByDate(LocalDate): List<Product>
+    + linearSearch(String): List<Product>
+    + sort(SortField, SortOrder): void
+    + recordMovement(...): boolean
+    + computeWeeklyKpi(LocalDate): KpiSummary
+    + computeMonthlyKpi(int,int): KpiSummary
+    + saveToFile(String): void
+    + loadFromFile(String): void
+  }
+
+  class KpiSummary {
+    + int unitsAdded
+    + int unitsRemoved
+    + int movementCount
+    + int productsAdded
+  }
+}
+
+package "Controller" {
+  class InventoryController {
+    - InventoryManager manager
+    - PersistenceManager persistence
+    + initialize(): void
+    + addProduct(...): boolean
+    + updateProduct(...): boolean
+    + deleteProduct(String): boolean
+    + binarySearchByName(String): Product
+    + linearSearch(String): List<Product>
+    + sort(...): void
+    + computeWeeklyKpi(LocalDate): KpiSummary
+  }
+}
+
+package "View (Swing)" {
+  class MainFrame {
+    - CardLayout cardLayout
+    + showCard(String): void
+    + refreshViews(): void
+  }
+  class HomeScreen
+  class DashboardScreen
+  class ProductListScreen
+  class AddProductForm
+  class EditProductForm
+  class SearchScreen
+  class SortScreen
+  class ReorderQueueScreen
+}
+
+package "Util" {
+  class ValidationUtil
+  class PersistenceManager
+  class DateUtil
+  class ExceptionUtil
+}
+
+Product "1" o-- "many" StockMovement : movements of
+ProductCategory "1" o-- "many" Product : categorizes
+InventoryManager "1" -- "*" Product : manages
+InventoryManager "1" -- "*" ProductCategory : manages
+InventoryManager "1" -- "*" StockMovement : logs
+InventoryController "1" -- "1" InventoryManager : controls
+MainFrame "1" -- "*" HomeScreen|DashboardScreen|ProductListScreen|SearchScreen|SortScreen|ReorderQueueScreen : navigates
+InventoryController ..> AddProductForm : creates
+InventoryController ..> EditProductForm : creates
+
+@enduml
