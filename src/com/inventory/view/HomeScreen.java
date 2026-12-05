@@ -33,21 +33,24 @@ public class HomeScreen extends JPanel implements MainFrame.Refreshable {
         lblTotalValue = statValue(stats, "Total Stock Value", "$0.00");
         lblLowStock = statValue(stats, "Low Stock Items", "0");
 
-        JPanel nav = new JPanel(new GridLayout(5, 1, 10, 10));
+        JPanel nav = new JPanel(new GridLayout(6, 1, 10, 10));
         nav.setBorder(BorderFactory.createTitledBorder("Navigation"));
         JButton btnDashboard = button("Admin Dashboard");
         JButton btnProducts = button("Manage Products");
         JButton btnAdd = button("Add Product");
+        JButton btnMovement = button("Record Stock Movement");
         JButton btnReorder = button("Low-Stock Reorder Queue");
         JButton btnSearch = button("Search & Sort");
         btnDashboard.addActionListener(e -> frame.showCard(MainFrame.DASHBOARD));
         btnProducts.addActionListener(e -> frame.showCard(MainFrame.PRODUCT_LIST));
         btnAdd.addActionListener(e -> new AddProductForm(frame, controller).setVisible(true));
+        btnMovement.addActionListener(e -> new StockMovementForm(frame, controller).setVisible(true));
         btnReorder.addActionListener(e -> frame.showCard(MainFrame.REORDER));
         btnSearch.addActionListener(e -> frame.showCard(MainFrame.SEARCH));
         nav.add(btnDashboard);
         nav.add(btnProducts);
         nav.add(btnAdd);
+        nav.add(btnMovement);
         nav.add(btnReorder);
         nav.add(btnSearch);
 

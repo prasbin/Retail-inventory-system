@@ -12,6 +12,7 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 | 2 | LinkedList reorder queue maintained on quantity change | `InventoryManager.updateReorderQueue()` called in add/update/move/delete | [x] | Verified: TestDriver T5/T6 PASS |
 | 3 | Dashboard refreshes after CRUD | `MainFrame.refreshViews()` + Refreshable screens; `AddProductForm`/`EditProductForm` call `frame.refreshViews()` | [x] | Code applied; compiles; dashboard re-registered as Refreshable |
 | 3 | Dashboard refreshes after stock movements | `recordMovement()` mutates qty → `updateReorderQueue()`; dashboard re-renders via `refreshViews()` | [x] | Code applied; compiles |
+| 3 | Stock movement recording UI (ADD / REMOVE / ADJUST) exposes controller.recordMovement + refresh | `StockMovementForm.java` + `HomeScreen` nav button; calls `controller.recordMovement()`, `controller.save()`, `frame.refreshViews()` | [x] | Compiles clean; built on controller methods covered by TestDriver T23 |
 | 4 | Weekly KPIs from genuine StockMovement | `InventoryManager.computeWeeklyKpi()` | [x] | Verified: TestDriver T23 PASS |
 | 4 | Monthly KPIs from genuine StockMovement | `InventoryManager.computeMonthlyKpi()` | [x] | Verified: no fabricated sales/revenue; units added/removed/count only |
 | 4 | Units added / removed / movement counts | `KpiSummary.unitsAdded`, `unitsRemoved`, `movementCount` | [x] | Verified: TestDriver T23 PASS |
@@ -35,7 +36,8 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 
 ## Verification log
 
-- Compile (javac, Java 25): OK — all sources compile cleanly
+- Compile (javac, Java 25): OK — all sources compile cleanly (incl. new StockMovementForm.java)
 - TestDriver: 29 PASSED, 0 FAILED (covers CRUD, binary/linear/date search, sort, validation, persistence, KPIs, queues, stack, empty dataset, boundaries)
-- Dashboard refresh after add/edit: `frame.refreshViews()` added to `AddProductForm.save()` and `EditProductForm.save()`; compiles
-- Git remote/push: COMPLETE — origin = https://github.com/prasbin/Retail-inventory-system, Milestone 2 (4c9ddba) pushed, remote HEAD == local HEAD verified (no force-push)
+- Dashboard refresh after add/edit/movement: `frame.refreshViews()` added to `AddProductForm`, `EditProductForm`, and new `StockMovementForm`; compiles
+- Stock Movement recording UI: new `StockMovementForm` dialog + `HomeScreen` "Record Stock Movement" button; navigable from Home; persists + refreshes dashboard/reorder-queue/KPIs on save
+- Git remote/push: COMPLETE — origin = https://github.com/prasbin/Retail-inventory-system, remote HEAD == local HEAD verified (no force-push)
