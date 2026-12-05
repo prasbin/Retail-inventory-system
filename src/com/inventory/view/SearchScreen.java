@@ -13,10 +13,19 @@ import java.util.List;
 
 /**
  * SearchScreen: searching and sorting functionality.
- *   - Binary Search by Product Name (data sorted by name first)
- *   - Binary Search by Restock Date (handles duplicate dates)
- *   - Linear Search partial match across Product Name, Description, SKU
- *   - Sort by Total Stock Value / Restock Date, Ascending / Descending
+ *
+ * Layout (responsive, no clipping):
+ *   ROW 1 — Search panels: Binary Search (Product Name), Binary Search (Restock Date),
+ *           Linear Search (Partial Match). Wraps to multiple rows on narrow windows.
+ *   ROW 2 — Sort Products panel (separate row, never shares cramped space with search):
+ *           2 x 2 buttons — Value ▲/▼, Date ▲/▼.
+ *   ROW 3 — Results table in a scrollable JScrollPane.
+ *
+ * The entire top-controls section is vertically scrollable so the Sort Products panel
+ * is always reachable even when the window is short or narrow.
+ *
+ * Sorting delegates to the existing controller/model (InventoryController.sort /
+ * InventoryManager.sort) — no sorting logic is duplicated here.
  */
 public class SearchScreen extends JPanel implements MainFrame.Refreshable {
     private final InventoryController controller;
@@ -38,22 +47,38 @@ public class SearchScreen extends JPanel implements MainFrame.Refreshable {
         title.setForeground(new Color(20, 60, 120));
         add(title, BorderLayout.NORTH);
 
-        JPanel panels = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 12));
-        panels.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        // ---- Top controls: vertically stacked, scrollable if needed ----
+        JPanel topControls = new JPanel();
+        topControls.setLayout(new BoxLayout(topControls, BoxLayout.Y_AXIS));
 
-        panels.add(binaryNamePanel());
-        panels.add(binaryDatePanel());
-        panels.add(linearPanel());
-        panels.add(sortPanel());
+        // ROW 1: Search panels (may wrap on narrow windows)
+        JPanel searchPanelsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 12));
+        searchPanelsRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        searchPanelsRow.add(binaryNamePanel());
+        searchPanelsRow.add(binaryDatePanel());
+        searchPanelsRow.add(linearPanel());
+        topControls.add(searchPanelsRow);
 
-        add(panels, BorderLayout.NORTH);
+        // ROW 2: Sort Products panel — separate row, always fully accessible
+        topControls.add(Box.createVerticalStrut(6));
+        topControls.add(sortPanel());
 
+        // Make top controls vertically scrollable if they exceed window height
+        JScrollPane topScroll = new JScrollPane(topControls);
+        topScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        topScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        topScroll.setPreferredSize(new Dimension(0, 230));
+        topScroll.setBorder(BorderFactory.createEmptyBorder());
+        add(topScroll, BorderLayout.NORTH);
+
+        // ---- ROW 3: Results table (independently scrollable) ----
         String[] cols = {"ID", "Product Name", "SKU", "Category", "Qty", "Total Value", "Restock Date"};
         resultModel = new DefaultTableModel(cols, 0);
         resultTable = new JTable(resultModel);
-        resultTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        resultTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         JScrollPane scroll = new JScrollPane(resultTable);
         scroll.setBorder(BorderFactory.createTitledBorder("Search Results"));
+        scroll.setPreferredSize(new Dimension(0, 260));
         add(scroll, BorderLayout.CENTER);
 
         lblInfo = new JLabel("", SwingConstants.LEFT);
@@ -154,15 +179,16 @@ public class SearchScreen extends JPanel implements MainFrame.Refreshable {
                 " matching product(s) for '" + q + "'.");
     }
 
-    /* ---------- Sort panel ---------- */
+    /* ---------- Sort Products panel (separate row, 2 x 2 buttons) ---------- */
     private JPanel sortPanel() {
         JPanel p = new JPanel(new BorderLayout(6, 6));
         p.setBorder(BorderFactory.createTitledBorder("Sort Products"));
         JPanel btns = new JPanel(new GridLayout(2, 2, 6, 6));
-        JButton btnValueAsc = new JButton("Value ▲");
-        JButton btnValueDesc = new JButton("Value ▼");
-        JButton btnDateAsc = new JButton("Date ▲");
-        JButton btnDateDesc = new JButton("Date ▼");
+        btns.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JButton btnValueAsc = new JButton("Value \u25B2");
+        JButton btnValueDesc = new JButton("Value \u25BC");
+        JButton btnDateAsc = new JButton("Date \u25B2");
+        JButton btnDateDesc = new JButton("Date \u25BC");
         btnValueAsc.addActionListener(e -> applySort(InventoryManager.SortField.TOTAL_STOCK_VALUE, InventoryManager.SortOrder.ASC, "Total Stock Value — Ascending"));
         btnValueDesc.addActionListener(e -> applySort(InventoryManager.SortField.TOTAL_STOCK_VALUE, InventoryManager.SortOrder.DESC, "Total Stock Value — Descending"));
         btnDateAsc.addActionListener(e -> applySort(InventoryManager.SortField.RESTOCK_DATE, InventoryManager.SortOrder.ASC, "Restock Date — Ascending"));
