@@ -1,0 +1,405 @@
+@startuml CLASS_DIAGRAM
+' =====================================================================
+' CS5003NI - Data Structures and Specialist Programming
+' UML Class Diagram - Retail Inventory & Stock Management System
+'
+' Derived directly from the compiled source tree in src/com/inventory/
+' (repository HEAD 405c300). Every attribute, method and relationship
+' shown below exists in the current code base.
+'
+' Render:  java -jar plantuml.jar report/CLASS_DIAGRAM.puml
+' =====================================================================
+
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam shadowing false
+skinparam classFontSize 12
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam linetype polyline
+
+title UML Class Diagram - Retail Inventory & Stock Management System (CS5003NI)
+
+' ============================ MODEL ==============================
+package "com.inventory.model" #DDDDDD {
+
+  class Product {
+    - final String id
+    - String productName
+    - String description
+    - String sku
+    - ProductCategory category
+    - double unitPrice
+    - int quantity
+    - int reorderLevel
+    - LocalDate restockDate
+    - double totalStockValue
+    + Product(id, productName, description, sku, category,
+              unitPrice, quantity, reorderLevel, restockDate)
+    + getId() : String
+    + getProductName() : String
+    + setProductName(String) : void
+    + getSku() : String
+    + setSku(String) : void
+    + getCategory() : ProductCategory
+    + setCategory(ProductCategory) : void
+    + getUnitPrice() : double
+    + setUnitPrice(double) : void
+    + getQuantity() : int
+    + setQuantity(int) : void
+    + getReorderLevel() : int
+    + setReorderLevel(int) : void
+    + getRestockDate() : LocalDate
+    + setRestockDate(LocalDate) : void
+    + getTotalStockValue() : double
+    - recomputeTotalStockValue() : void
+    + isLowStock() : boolean
+    + equals(Object) : boolean
+    + hashCode() : int
+    + toString() : String
+    + toCsvLine() : String
+    + fromCsvLine(String) : Product <<static>>
+  }
+
+  class ProductCategory {
+    - String name
+    + ProductCategory(String name)
+    + getName() : String
+    + setName(String) : void
+    + equals(Object) : boolean
+    + hashCode() : int
+    + toString() : String
+  }
+
+  class StockMovement {
+    + <<enumeration>> Type {ADD, REMOVE, ADJUST}
+    - final String movementId
+    - final String productId
+    - final Type type
+    - final int quantityChanged
+    - final LocalDate date
+    - final String reason
+    + StockMovement(String, String, Type, int, LocalDate, String)
+    + getMovementId() : String
+    + getProductId() : String
+    + getType() : Type
+    + getQuantityChanged() : int
+    + getDate() : LocalDate
+    + getReason() : String
+    + toString() : String
+    + toCsvLine() : String
+    + fromCsvLine(String) : StockMovement <<static>>
+  }
+
+  class InventoryManager {
+    - final List<Product> products
+    - final LinkedList<Product> reorderQueue
+    - final Queue<Product> recentlyAdded
+    - final Stack<Product> adjustmentHistory
+    - final List<ProductCategory> categories
+    - final List<StockMovement> movements
+    - static final int MAX_RECENTLY_ADDED = 10
+    + loadSampleData() : void
+    + addCategory(ProductCategory) : boolean
+    + addCategory(String) : boolean
+    + getCategories() : List<ProductCategory>
+    + removeCategory(ProductCategory) : boolean
+    + addProduct(Product) : boolean
+    + updateProduct(Product) : boolean
+    + deleteProduct(String) : boolean
+    + findProduct(String) : Product
+    + getAllProducts() : List<Product>
+    + productCount() : int
+    + totalStockValue() : double
+    + recordMovement(String, String, Type, int,
+                     LocalDate, String) : boolean
+    - updateReorderQueue(Product) : void
+    + getReorderQueue() : List<Product>
+    + getMovements() : List<StockMovement>
+    + getAdjustmentHistory() : Stack<Product>
+    + getRecentlyAdded() : Queue<Product>
+    + sort(SortField, SortOrder) : void
+    + getSortedCopy(SortField, SortOrder) : List<Product>
+    - makeComparator(SortField, SortOrder) : Comparator<Product>
+    + binarySearchByName(String) : Product
+    + binarySearchByDate(LocalDate) : Product
+    + findAllByDate(LocalDate) : List<Product>
+    + linearSearch(String) : List<Product>
+    + searchByDate(LocalDate) : List<Product>
+    + computeKpi(LocalDate, LocalDate) : KpiSummary
+    + computeWeeklyKpi(LocalDate) : KpiSummary
+    + computeMonthlyKpi(int, int) : KpiSummary
+    + lowStockCount() : int
+    + saveToFile(String) : void
+    + loadFromFile(String) : void
+    - rebuildDerivedCollections() : void
+  }
+
+  class SortField {
+    + TOTAL_STOCK_VALUE
+    + RESTOCK_DATE
+  }
+
+  class SortOrder {
+    + ASC
+    + DESC
+  }
+
+  class KpiSummary {
+    + int unitsAdded
+    + int unitsRemoved
+    + int movementCount
+    + int productsAdded
+  }
+}
+
+' ========================== CONTROLLER ===========================
+package "com.inventory.controller" #DDDDDD {
+
+  class InventoryController {
+    - final InventoryManager manager
+    - final PersistenceManager persistence
+    + InventoryController(InventoryManager, String dataFile)
+    + getManager() : InventoryManager
+    + initialize() : void
+    + save() : void
+    + addCategory(String) : boolean
+    + removeCategory(String) : boolean
+    + getCategories() : List<ProductCategory>
+    + addProduct(String, String, String, String, ProductCategory,
+                 String, String, String, String) : boolean
+    + updateProduct(String, String, String, String, ProductCategory,
+                    String, String, String, String) : boolean
+    + deleteProduct(String) : boolean
+    + findProduct(String) : Product
+    + getAllProducts() : List<Product>
+    + productCount() : int
+    + totalStockValue() : double
+    + lowStockCount() : int
+    + recordMovement(String, String, StockMovement.Type, int,
+                     LocalDate, String) : boolean
+    + getReorderQueue() : List<Product>
+    + getMovements() : List<StockMovement>
+    + getRecentlyAdded() : Queue<Product>
+    + binarySearchByName(String) : Product
+    + binarySearchByDate(LocalDate) : List<Product>
+    + linearSearch(String) : List<Product>
+    + searchByDate(LocalDate) : List<Product>
+    + sort(SortField, SortOrder) : void
+    + getSortedCopy(SortField, SortOrder) : List<Product>
+    + computeWeeklyKpi(LocalDate) : KpiSummary
+    + computeMonthlyKpi(int, int) : KpiSummary
+  }
+}
+
+' ============================ UTIL ===============================
+package "com.inventory.util" #DDDDDD {
+
+  class ValidationUtil {
+    + validateProductName(String) : void <<static>>
+    + validateSku(String) : void <<static>>
+    + validateUnitPrice(String) : void <<static>>
+    + validateQuantity(String) : void <<static>>
+    + validateReorderLevel(String) : void <<static>>
+    + validateDate(String) : LocalDate <<static>>
+    + validateCategory(String, InventoryManager) : void <<static>>
+    + validateUniqueId(String, InventoryManager) : void <<static>>
+  }
+
+  class ValidationUtil.ValidationException {
+    + ValidationException(String message)
+  }
+
+  class ExceptionUtil {
+    + parseDouble(String, String) : double <<static>>
+    + parseInt(String, String) : int <<static>>
+    + ioMessage(IOException) : String <<static>>
+  }
+
+  class PersistenceManager {
+    - final String filePath
+    + PersistenceManager(String filePath)
+    + save(InventoryManager) : void
+    + load(InventoryManager) : void
+  }
+
+  class PersistenceManager.PersistenceException {
+    + PersistenceException(String, Throwable)
+  }
+
+  class DateUtil {
+    - DISPLAY : DateTimeFormatter <<static>>
+    - INPUT : DateTimeFormatter <<static>>
+    + display(LocalDate) : String <<static>>
+    + input(LocalDate) : String <<static>>
+    + parse(String) : LocalDate <<static>>
+  }
+}
+
+' ============================= VIEW ==============================
+package "com.inventory.view" #DDDDDD {
+
+  interface Refreshable {
+    + refresh() : void
+  }
+
+  class MainFrame {
+    <<extends JFrame>>
+    - final InventoryController controller
+    - final CardLayout cardLayout
+    - final JPanel cardPanel
+    - final List<Refreshable> refreshables
+    + static final String HOME, DASHBOARD, PRODUCT_LIST
+    + static final String ADD_PRODUCT, EDIT_PRODUCT
+    + static final String SEARCH, SORT, REORDER
+    + MainFrame(InventoryController)
+    + showCard(String) : void
+    + addCard(String, JComponent) : void
+    + registerRefreshable(Refreshable) : void
+    + refreshViews() : void
+    + getController() : InventoryController
+  }
+
+  class HomeScreen {
+    <<extends JPanel>>
+    - final InventoryController controller
+    - final MainFrame frame
+    - JLabel lblProductCount, lblTotalValue, lblLowStock
+    + refresh() : void
+  }
+
+  class DashboardScreen {
+    <<extends JPanel>>
+    - JLabel lblProductCount, lblTotalValue, lblLowStock
+    - JPanel carouselPanel
+    - JTable movementsTable
+    - DefaultTableModel movementsModel
+    - JLabel lblWeekUnitsAdded, lblWeekUnitsRemoved
+    + refresh() : void
+    - carouselCard(Product) : JPanel
+  }
+
+  class ProductListScreen {
+    <<extends JPanel>>
+    - DefaultTableModel tableModel
+    - JTable table
+    + refresh() : void
+    - editSelected() : void
+    - deleteSelected() : void
+  }
+
+  class SearchScreen {
+    <<extends JPanel>>
+    - JTextField tfNameQuery, tfDateQuery, tfLinearQuery
+    - DefaultTableModel resultModel
+    - JTable resultTable
+    - JLabel lblInfo
+    + refresh() : void
+    - binaryNamePanel() : JPanel
+    - binaryDatePanel() : JPanel
+    - linearPanel() : JPanel
+    - sortPanel() : JPanel
+    - searchByName() : void
+    - searchByDate() : void
+    - linearSearch() : void
+    - applySort(SortField, SortOrder, String) : void
+    - showResult(List<Product>, String) : void
+  }
+
+  class SortScreen {
+    <<extends JPanel>>
+    - JComboBox<String> cbField, cbOrder
+    - DefaultTableModel tableModel
+    - JLabel lblInfo
+    + refresh() : void
+    - applySort() : void
+    - refreshOriginal() : void
+    - fillTable(List<Product>) : void
+  }
+
+  class ReorderQueueScreen {
+    <<extends JPanel>>
+    - DefaultTableModel tableModel
+    + refresh() : void
+  }
+
+  class AddProductForm {
+    <<extends JDialog>>
+    - JTextField tfId, tfName, tfDesc, tfSku
+    - JTextField tfPrice, tfQty, tfReorder, tfDate
+    - JComboBox<ProductCategory> cbCategory
+    - boolean saved
+    + isSaved() : boolean
+    - save() : void
+  }
+
+  class EditProductForm {
+    <<extends JDialog>>
+    - JTextField tfId, tfName, tfDesc, tfSku
+    - JTextField tfPrice, tfQty, tfReorder, tfDate
+    - JComboBox<ProductCategory> cbCategory
+    - boolean saved
+    + isSaved() : boolean
+    - save(Product) : void
+  }
+
+  class StockMovementForm {
+    <<extends JDialog>>
+    - JComboBox<Product> cbProduct
+    - JComboBox<StockMovement.Type> cbType
+    - JTextField tfQuantity, tfDate, tfReason
+    - boolean saved
+    + refreshProductList() : void
+    + isSaved() : boolean
+    - save() : void
+  }
+}
+
+' ========================== ENTRY POINT ==========================
+package "com.inventory" #DDDDDD {
+  class Main {
+    + main(String[]) : void <<static>>
+  }
+}
+
+' ========================= RELATIONSHIPS =========================
+Product "1" *-- "1" ProductCategory  : category
+Product "1" *-- "*" StockMovement     : movements of
+InventoryManager "1" o-- "*" Product             : manages
+InventoryManager "1" o-- "*" ProductCategory      : manages
+InventoryManager "1" o-- "*" StockMovement        : logs
+InventoryManager "1" ..> KpiSummary              : produces
+InventoryManager ..> SortField
+InventoryManager ..> SortOrder
+
+InventoryController "1" -- "1" InventoryManager   : orchestrates
+InventoryController "1" -- "1" PersistenceManager : save / load
+InventoryController ..> ValidationUtil            : uses
+InventoryController ..> Product                   : creates
+
+MainFrame "1" *-- "1" InventoryController         : holds
+MainFrame "1" o-- "*" Refreshable                 : refreshes
+MainFrame "1" *-- "1" HomeScreen
+MainFrame "1" *-- "1" DashboardScreen
+MainFrame "1" *-- "1" ProductListScreen
+MainFrame "1" *-- "1" SearchScreen
+MainFrame "1" *-- "1" SortScreen
+MainFrame "1" *-- "1" ReorderQueueScreen
+
+HomeScreen ..> MainFrame                          : showCard
+ProductListScreen ..> AddProductForm              : opens
+ProductListScreen ..> EditProductForm              : opens
+HomeScreen ..> StockMovementForm                   : opens
+
+AddProductForm ..> InventoryController             : add / save
+EditProductForm ..> InventoryController            : update / save
+StockMovementForm ..> InventoryController          : recordMovement
+
+ValidationUtil.ValidationException --* ValidationUtil
+PersistenceManager.PersistenceException --* PersistenceManager
+
+Main ..> MainFrame
+Main ..> InventoryController
+Main ..> InventoryManager
+
+@enduml
