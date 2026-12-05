@@ -25,6 +25,7 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 | 7 | Validation: non-negative quantity | `ValidationUtil.validateQuantity()` | [x] | Verified |
 | 7 | Validation: duplicate categories | `ValidationUtil.validateCategory()` / `InventoryManager.addCategory()` | [x] | Verified: TestDriver T16 PASS |
 | 7 | Meaningful error messages | All `ValidationException` messages are user-facing & specific | [x] | Messages present in ValidationUtil |
+| GUI | Sorting accessible through Search & Sort GUI | `SearchScreen.sortPanel()` with 4 buttons (Value ▲/▼, Date ▲/▼) calling `controller.sort()` | [x] | Compiles clean; TestDriver T11/T12 PASS; all 3 search panels preserved |
 | 8 | Verify existing Git repo | `git status` / `git log` | [x] | Repo exists on `master`, 1 commit, clean tree |
 | 8 | Verify/configure Git remote | `git remote -v` → origin added | [x] | origin = https://github.com/prasbin/Retail-inventory-system (remote was empty) |
 | 8 | Commit meaningful milestones | `git commit` Milestone 2 (4c9ddba) | [x] | 5 files changed, 51 insertions, 2 deletions |
@@ -40,4 +41,5 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 - TestDriver: 29 PASSED, 0 FAILED (covers CRUD, binary/linear/date search, sort, validation, persistence, KPIs, queues, stack, empty dataset, boundaries)
 - Dashboard refresh after add/edit/movement: `frame.refreshViews()` added to `AddProductForm`, `EditProductForm`, and new `StockMovementForm`; compiles
 - Stock Movement recording UI: new `StockMovementForm` dialog + `HomeScreen` "Record Stock Movement" button; navigable from Home; persists + refreshes dashboard/reorder-queue/KPIs on save
+- Sorting GUI (Search & Sort screen): added `sortPanel()` to `SearchScreen` with 4 buttons (Value ▲/▼, Date ▲/▼) calling `controller.sort()`; all 3 search panels preserved; results shown in same table; compiles clean
 - Git remote/push: COMPLETE — origin = https://github.com/prasbin/Retail-inventory-system, remote HEAD == local HEAD verified (no force-push)
