@@ -172,6 +172,15 @@ public class InventoryManager implements java.io.Serializable {
                                   LocalDate date, String reason) {
         Product p = findProduct(productId);
         if (p == null) return false;
+
+        // Reject REMOVE movements that exceed available stock BEFORE recording
+        // the movement or changing any quantity. Never clamp silently.
+        if (type == StockMovement.Type.REMOVE && quantity > p.getQuantity()) {
+            throw new IllegalArgumentException(
+                "Insufficient stock for '" + p.getProductName() + "': only " +
+                p.getQuantity() + " unit(s) available, but " + quantity + " requested.");
+        }
+
         StockMovement m = new StockMovement(movementId, productId, type, quantity, date, reason);
         movements.add(m);
 
@@ -180,7 +189,7 @@ public class InventoryManager implements java.io.Serializable {
                 p.setQuantity(p.getQuantity() + quantity);
                 break;
             case REMOVE:
-                p.setQuantity(Math.max(0, p.getQuantity() - quantity));
+                p.setQuantity(p.getQuantity() - quantity); // safe: validated above
                 break;
             case ADJUST:
                 p.setQuantity(quantity); // set to absolute counted quantity

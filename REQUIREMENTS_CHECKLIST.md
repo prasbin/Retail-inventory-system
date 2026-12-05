@@ -13,6 +13,7 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 | 3 | Dashboard refreshes after CRUD | `MainFrame.refreshViews()` + Refreshable screens; `AddProductForm`/`EditProductForm` call `frame.refreshViews()` | [x] | Code applied; compiles; dashboard re-registered as Refreshable |
 | 3 | Dashboard refreshes after stock movements | `recordMovement()` mutates qty → `updateReorderQueue()`; dashboard re-renders via `refreshViews()` | [x] | Code applied; compiles |
 | 3 | Stock movement recording UI (ADD / REMOVE / ADJUST) exposes controller.recordMovement + refresh | `StockMovementForm.java` + `HomeScreen` nav button; calls `controller.recordMovement()`, `controller.save()`, `frame.refreshViews()` | [x] | Compiles clean; built on controller methods covered by TestDriver T23 |
+| 3 | REMOVE movement rejected when quantity exceeds available stock | `InventoryManager.recordMovement()` throws IllegalArgumentException before recording movement or changing quantity; no silent clamp | [x] | Verified: TestDriver T25/T26/T27/T28 PASS |
 | 4 | Weekly KPIs from genuine StockMovement | `InventoryManager.computeWeeklyKpi()` | [x] | Verified: TestDriver T23 PASS |
 | 4 | Monthly KPIs from genuine StockMovement | `InventoryManager.computeMonthlyKpi()` | [x] | Verified: no fabricated sales/revenue; units added/removed/count only |
 | 4 | Units added / removed / movement counts | `KpiSummary.unitsAdded`, `unitsRemoved`, `movementCount` | [x] | Verified: TestDriver T23 PASS |
@@ -38,8 +39,9 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 ## Verification log
 
 - Compile (javac, Java 25): OK — all sources compile cleanly (incl. new StockMovementForm.java)
-- TestDriver: 29 PASSED, 0 FAILED (covers CRUD, binary/linear/date search, sort, validation, persistence, KPIs, queues, stack, empty dataset, boundaries)
+- TestDriver: 33 PASSED, 0 FAILED (covers CRUD, binary/linear/date search, sort, validation, persistence, KPIs, queues, stack, empty dataset, boundaries, REMOVE stock validation T25-T28)
 - Dashboard refresh after add/edit/movement: `frame.refreshViews()` added to `AddProductForm`, `EditProductForm`, and new `StockMovementForm`; compiles
 - Stock Movement recording UI: new `StockMovementForm` dialog + `HomeScreen` "Record Stock Movement" button; navigable from Home; persists + refreshes dashboard/reorder-queue/KPIs on save
 - Sorting GUI (Search & Sort screen): added `sortPanel()` to `SearchScreen` with 4 buttons (Value ▲/▼, Date ▲/▼) calling `controller.sort()`; all 3 search panels preserved; results shown in same table; compiles clean
+- REMOVE movement validation: `InventoryManager.recordMovement()` rejects REMOVE when quantity > available stock BEFORE recording movement or changing quantity; throws IllegalArgumentException with clear message; no silent clamp to 0
 - Git remote/push: COMPLETE — origin = https://github.com/prasbin/Retail-inventory-system, remote HEAD == local HEAD verified (no force-push)

@@ -203,6 +203,41 @@ public class TestDriver {
         check("T24", "Persistence after movements", m4.productCount() >= 1
                 && m4.getMovements().size() >= 2);
 
+        // ---- T25: Remove less than available stock ----
+        m.addProduct(new Product("T007", "Remove Test Item", "b", "SKU-T7", elec, 10.0, 20, 5,
+                LocalDate.of(2026, 1, 1)));
+        boolean t25 = c.recordMovement("MV-T25", "T007", StockMovement.Type.REMOVE, 7,
+                LocalDate.of(2026, 1, 2), "Partial removal");
+        Product t7 = m.findProduct("T007");
+        check("T25", "Remove less than available: quantity decreases, movement recorded",
+                t25 && t7.getQuantity() == 13
+                && m.getMovements().stream().anyMatch(mv -> mv.getMovementId().equals("MV-T25")));
+
+        // ---- T26: Remove exactly the available quantity ----
+        boolean t26 = c.recordMovement("MV-T26", "T007", StockMovement.Type.REMOVE, 13,
+                LocalDate.of(2026, 1, 3), "Full removal");
+        Product t7b = m.findProduct("T007");
+        check("T26", "Remove exactly available: quantity becomes 0, movement recorded",
+                t26 && t7b.getQuantity() == 0
+                && m.getMovements().stream().anyMatch(mv -> mv.getMovementId().equals("MV-T26")));
+
+        // ---- T27: Remove more than available stock is rejected ----
+        // T007 quantity is now 0; attempting to remove 1 should throw.
+        boolean t27Rejected = false;
+        try {
+            c.recordMovement("MV-T27", "T007", StockMovement.Type.REMOVE, 1,
+                    LocalDate.of(2026, 1, 4), "Over-removal attempt");
+        } catch (IllegalArgumentException e) {
+            t27Rejected = e.getMessage().contains("Insufficient stock");
+        }
+        Product t7c = m.findProduct("T007");
+        check("T27", "Remove more than available: rejected with insufficient-stock message",
+                t27Rejected && t7c.getQuantity() == 0);
+
+        // ---- T28: Rejected movement is not added to movement history ----
+        boolean t28 = m.getMovements().stream().noneMatch(mv -> mv.getMovementId().equals("MV-T27"));
+        check("T28", "Rejected movement not in movement history", t28);
+
         // cleanup
         new File(DATA_FILE).delete();
 
