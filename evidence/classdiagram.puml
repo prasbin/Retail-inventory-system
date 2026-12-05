@@ -101,6 +101,7 @@ package "View (Swing)" {
   class ProductListScreen
   class AddProductForm
   class EditProductForm
+  class StockMovementForm
   class SearchScreen
   class SortScreen
   class ReorderQueueScreen
