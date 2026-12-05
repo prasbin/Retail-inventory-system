@@ -148,4 +148,4 @@ Estimated total after the above: **≈ 12,250 words**, with no loss of required 
 | `report/verify_report.py` | Automated consistency checks |
 | `report/wordcount.py` | Word-count script |
 
-**No application source file, build file, README, test log, requirements checklist or evidence file was modified by the production of this report.**
+**No application source file, build file, README, test log, requirements checklist or evidence file was modified by the production of this report.** The application source remains at commit `405c300`; the report was added as the commit immediately following it, and local and remote `HEAD` were confirmed equal with a clean working tree after the push (no force-push used).

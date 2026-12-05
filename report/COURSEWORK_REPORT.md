@@ -1106,7 +1106,7 @@ fffbd8f 2026-12-05  Milestone 7: Critical UI fix - Search & Sort screen layout r
 9a931f6 2026-12-03  Milestone 1: Complete Retail Inventory & Stock Management System
 ```
 
-Remote: `origin = https://github.com/prasbin/Retail-inventory-system` (branch `master`). Local HEAD and remote HEAD were both `405c30055a3450e1d479c61c6b7c2b5fe674541e` at the time this report was produced, and no force-push has ever been used.
+Remote: `origin = https://github.com/prasbin/Retail-inventory-system` (branch `master`). Local HEAD and remote HEAD were both `405c30055a3450e1d479c61c6b7c2b5fe674541e` when this report was prepared — that is the commit of the application source this report describes — and the report itself was then added as the next commit (`8c8fa03`). No force-push has ever been used, and the application source tree is unchanged between the two commits.
 
 ## Appendix F — Requirement-to-implementation mapping
 
