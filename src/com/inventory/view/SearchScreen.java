@@ -38,7 +38,7 @@ public class SearchScreen extends JPanel implements MainFrame.Refreshable {
         title.setForeground(new Color(20, 60, 120));
         add(title, BorderLayout.NORTH);
 
-        JPanel panels = new JPanel(new GridLayout(1, 4, 12, 0));
+        JPanel panels = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 12));
         panels.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
 
         panels.add(binaryNamePanel());
