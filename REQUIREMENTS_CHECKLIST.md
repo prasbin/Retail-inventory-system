@@ -25,10 +25,10 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 | 7 | Validation: duplicate categories | `ValidationUtil.validateCategory()` / `InventoryManager.addCategory()` | [x] | Verified: TestDriver T16 PASS |
 | 7 | Meaningful error messages | All `ValidationException` messages are user-facing & specific | [x] | Messages present in ValidationUtil |
 | 8 | Verify existing Git repo | `git status` / `git log` | [x] | Repo exists on `master`, 1 commit, clean tree |
-| 8 | Verify/configure Git remote | `git remote -v` (none configured → request URL from user) | [ ] | Awaiting GitHub URL from user |
-| 8 | Commit meaningful milestones | `git commit` per stage | [ ] | Pending remote URL |
-| 8 | Push commits successfully | `git push` (no force-push) | [ ] | Pending remote URL |
-| 8 | Verify remote commit matches local HEAD | `git ls-remote` vs `git rev-parse HEAD` | [ ] | Pending remote URL |
+| 8 | Verify/configure Git remote | `git remote -v` → origin added | [x] | origin = https://github.com/prasbin/Retail-inventory-system (remote was empty) |
+| 8 | Commit meaningful milestones | `git commit` Milestone 2 (4c9ddba) | [x] | 5 files changed, 51 insertions, 2 deletions |
+| 8 | Push commits successfully | `git push -u origin master` (no force-push) | [x] | `master -> master`, upstream set |
+| 8 | Verify remote commit matches local HEAD | `git ls-remote` vs `git rev-parse HEAD` | [x] | Both 4c9ddba629d8c5162681fb13b9cc0e8a8db40a91 — MATCH |
 | 9 | Preserve MVC architecture | `model/` / `controller/` / `view/` packages | [x] | Structure intact; compiles |
 | 9 | Preserve ANT build structure | `build.xml` targets: init, compile, run, clean, jar | [x] | build.xml unchanged; compiles via javac |
 | 10 | Requirement-to-implementation checklist | This file | [x] | Updated after each verification |
@@ -38,4 +38,4 @@ Rule: A requirement is marked `[x]` only after it is implemented AND verified (c
 - Compile (javac, Java 25): OK — all sources compile cleanly
 - TestDriver: 29 PASSED, 0 FAILED (covers CRUD, binary/linear/date search, sort, validation, persistence, KPIs, queues, stack, empty dataset, boundaries)
 - Dashboard refresh after add/edit: `frame.refreshViews()` added to `AddProductForm.save()` and `EditProductForm.save()`; compiles
-- Git remote/push: pending GitHub URL from user (no remote currently configured)
+- Git remote/push: COMPLETE — origin = https://github.com/prasbin/Retail-inventory-system, Milestone 2 (4c9ddba) pushed, remote HEAD == local HEAD verified (no force-push)
