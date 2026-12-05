@@ -38,10 +38,17 @@ public class DashboardScreen extends JPanel implements MainFrame.Refreshable {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+        JPanel north = new JPanel(new BorderLayout(0, 4));
         JLabel title = new JLabel("Admin Dashboard — Real-Time Stock Overview", SwingConstants.LEFT);
         title.setFont(new Font("SansSerif", Font.BOLD, 20));
         title.setForeground(new Color(20, 60, 120));
-        add(title, BorderLayout.NORTH);
+        JLabel sampleNote = new JLabel(
+                "Demonstration data: 5 sample products with associated stock movements are preloaded on first run.");
+        sampleNote.setFont(new Font("SansSerif", Font.ITALIC, 12));
+        sampleNote.setForeground(Color.GRAY);
+        north.add(title, BorderLayout.NORTH);
+        north.add(sampleNote, BorderLayout.SOUTH);
+        add(north, BorderLayout.NORTH);
 
         // Top stats row
         JPanel stats = new JPanel(new GridLayout(1, 4, 10, 10));

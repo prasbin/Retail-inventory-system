@@ -101,6 +101,7 @@ public class AddProductForm extends JDialog {
                 saved = true;
                 controller.save();  // persist
                 JOptionPane.showMessageDialog(this, "Product added successfully.");
+                frame.refreshViews(); // refresh dashboard & other views after CRUD + initial movement
                 dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Product ID already exists.");

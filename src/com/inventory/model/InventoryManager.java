@@ -307,7 +307,6 @@ public class InventoryManager implements java.io.Serializable {
        Requires products sorted by name (asc). Returns null if not found.
      */
     public Product binarySearchByName(String productName) {
-        List<Product> sorted = getSortedCopy(SortField.TOTAL_STOCK_VALUE, SortOrder.ASC);
         // binary search needs name-sorted data; sort by name explicitly here
         List<Product> nameSorted = new ArrayList<>(products);
         nameSorted.sort(Comparator.comparing(Product::getProductName, String.CASE_INSENSITIVE_ORDER));

@@ -105,6 +105,7 @@ public class EditProductForm extends JDialog {
                             "Saved but failed to persist: " + ex.getMessage());
                 }
                 JOptionPane.showMessageDialog(this, "Product updated.");
+                frame.refreshViews(); // refresh dashboard & other views after CRUD
                 dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Update failed.");
